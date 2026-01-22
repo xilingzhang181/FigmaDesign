@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>订单管理系统 - 首页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f5f5;
+            width: 375px;
+            height: 812px;
+            margin: 0 auto;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            height: 44px;
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+        }
+
+        .status-bar .time {
+            font-weight: 600;
+        }
+
+        .status-bar .icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 内容区域 */
+        .content {
+            height: calc(812px - 44px - 60px);
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        /* 搜索区域 */
+        .search-section {
+            padding: 16px;
+            background: #fff;
+        }
+
+        .search-box {
+            background: #f5f5f5;
+            border-radius: 20px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-icon {
+            width: 16px;
+            height: 16px;
+            color: #999;
+        }
+
+        .search-input {
+            border: none;
+            background: transparent;
+            outline: none;
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        .search-tips {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+        }
+
+        /* 统计卡片区域 */
+        .stats-section {
+            padding: 16px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card.all {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+        }
+
+        .stat-card.processing {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+        }
+
+        .stat-card.completed {
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* 客户统计区域 */
+        .customer-section {
+            padding: 0 16px 16px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .customer-card {
+            flex: 1;
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .customer-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2196F3;
+            margin-bottom: 4px;
+        }
+
+        .customer-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* 订单列表 */
+        .orders-section {
+            padding: 0 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .order-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .order-number {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .order-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .order-status.processing {
+            background: #E3F2FD;
+            color: #2196F3;
+        }
+
+        .order-status.delayed {
+            background: #FFEBEE;
+            color: #F44336;
+        }
+
+        .order-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .order-info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .order-info-label {
+            color: #999;
+        }
+
+        .order-info-value {
+            color: #333;
+        }
+
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            width: 375px;
+            height: 60px;
+            background: #fff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #f0f0f0;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            flex: 1;
+            padding: 8px 0;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            position: relative;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .nav-item.active .nav-label {
+            color: #2196F3;
+        }
+
+        /* 页面指示器 */
+        .page-indicator {
+            position: absolute;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+        }
+
+        .indicator-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .indicator-dot.active {
+            background: #2196F3;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        /* 图标SVG样式 */
+        svg {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- 状态栏 -->
+    <div class="status-bar">
+        <div class="time">9:41</div>
+        <div class="icons">
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+                <path d="M0 4h3v8H0V4zm5 0h3v8H5V4zm5 0h3v8h-3V4zm5-4h1v12h-1V0z"/>
+            </svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+                <path d="M2 0C.9 0 0 .9 0 2v8c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V2c0-1.1-.9-2-2-2H2zm0 2h12v8H2V2z"/>
+                <rect x="14" y="3" width="2" height="6" fill="currentColor"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="content">
+        <!-- 搜索区域 -->
+        <div class="search-section">
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                </svg>
+                <input type="text" class="search-input" placeholder="搜索订单号、客户名称">
+            </div>
+            <div class="search-tips">试试搜索 "ORD2024001" 或客户名称</div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-section">
+            <div class="stat-card all">
+                <div class="stat-number">156</div>
+                <div class="stat-label">全部订单</div>
+            </div>
+            <div class="stat-card processing">
+                <div class="stat-number">89</div>
+                <div class="stat-label">进行中</div>
+            </div>
+            <div class="stat-card completed">
+                <div class="stat-number">67</div>
+                <div class="stat-label">已完成</div>
+            </div>
+        </div>
+
+        <!-- 客户统计 -->
+        <div class="customer-section">
+            <div class="customer-card">
+                <div class="customer-number">42</div>
+                <div class="customer-label">活跃客户</div>
+            </div>
+            <div class="customer-card">
+                <div class="customer-number">+5</div>
+                <div class="customer-label">本月新增</div>
+            </div>
+        </div>
+
+        <!-- 订单列表 -->
+        <div class="orders-section">
+            <div class="section-title">最近订单</div>
+            
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-number">ORD2024156</div>
+                    <div class="order-status processing">进行中</div>
+                </div>
+                <div class="order-info">
+                    <div class="order-info-row">
+                        <span class="order-info-label">客户名称</span>
+                        <span class="order-info-value">深圳市科技有限公司</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="order-info-label">下单时间</span>
+                        <span class="order-info-value">2024-01-15 09:30</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="order-info-label">当前工序</span>
+                        <span class="order-info-value">制版部</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-number">ORD2024155</div>
+                    <div class="order-status delayed">延期</div>
+                </div>
+                <div class="order-info">
+                    <div class="order-info-row">
+                        <span class="order-info-label">客户名称</span>
+                        <span class="order-info-value">广州印刷集团</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="order-info-label">下单时间</span>
+                        <span class="order-info-value">2024-01-14 14:20</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="order-info-label">当前工序</span>
+                        <span class="order-info-value">印刷部</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-number">ORD2024154</div>
+                    <div class="order-status processing">进行中</div>
+                </div>
+                <div class="order-info">
+                    <div class="order-info-row">
+                        <span class="order-info-label">客户名称</span>
+                        <span class="order-info-value">东莞包装材料厂</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="order-info-label">下单时间</span>
+                        <span class="order-info-value">2024-01-14 11:15</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="order-info-label">当前工序</span>
+                        <span class="order-info-value">覆膜部</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面指示器 -->
+    <div class="page-indicator">
+        <div class="indicator-dot active"></div>
+        <div class="indicator-dot"></div>
+        <div class="indicator-dot"></div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#2196F3" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <div class="nav-label">首页</div>
+        </div>
+        <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"/>
+                <rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            <div class="nav-label">订单</div>
+        </div>
+        <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <div class="nav-label">我的</div>
+        </div>
+    </div>
+
+    <script>
+        // 导航切换
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 页面指示器切换
+        document.querySelectorAll('.indicator-dot').forEach((dot, index) => {
+            dot.addEventListener('click', function() {
+                document.querySelectorAll('.indicator-dot').forEach(d => d.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 订单卡片点击
+        document.querySelectorAll('.order-card').forEach(card => {
+            card.addEventListener('click', function() {
+                window.location.href = 'order-detail.html';
+            });
+        });
+    </script>
+</body>
+</html>
